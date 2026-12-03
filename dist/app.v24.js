@@ -50,7 +50,7 @@ function renderItems(){
   <button type="button" class="group-toggle" data-toggle-group="${esc(g.id)}" aria-label="${open?'收合':'展開'}${esc(g.name||'未命名群組')}" aria-expanded="${open}" aria-controls="body-${esc(g.id)}"><span class="group-chevron ${open?'is-open':''}" aria-hidden="true"></span></button>
   <div class="group-title-slot"><button type="button" class="group-rename" data-rename-group="${esc(g.id)}" aria-label="重新命名${esc(g.name||'未命名群組')}"><span class="group-name">${esc(g.name||'未命名群組')}</span><span class="rename-pencil" aria-hidden="true">✎</span></button></div>
   <span class="group-meta">${rows.length} 筆 · 小計 ${money(rows.reduce((sum,x)=>sum+amount(x.i),0))} 元</span>
-  <button type="button" class="group-delete" data-delete-group="${esc(g.id)}" aria-label="刪除${esc(g.name||'未命名群組')}群組" title="刪除群組">×</button></div>
+  <button type="button" class="group-delete" data-delete-group="${esc(g.id)}" aria-label="刪除${esc(g.name||'未命名群組')}群組" title="刪除群組"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
   <div class="group-body" id="body-${esc(g.id)}" ${open?'':'hidden'}><div class="row-grid row-labels" aria-hidden="true"><span></span><span>內容</span><span>數量</span><span>尺寸</span><span>${state.mode==='unit'?'單價':'金額'}</span><span></span></div>
   <div class="group-rows">${rows.map(({i,n})=>renderItem(i,n)).join('')}</div><button type="button" class="group-add" data-add-to="${esc(g.id)}">＋ 新增項目</button></div></section>`;
  }).join('');updateItemSummaries();requestAnimationFrame(()=>$('items').querySelectorAll('textarea').forEach(grow));
