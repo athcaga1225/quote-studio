@@ -43,13 +43,15 @@ function renderItem(i,n){return `<div class="item row-grid" data-index="${n}" ro
 function renderItems(){
  if(document.activeElement?.closest('#items'))document.activeElement.blur();
  closeMenu();
- $('items').innerHTML=state.groups.map(g=>{
+ $('items').innerHTML=state.groups.map((g,groupIndex)=>{
   const rows=state.items.map((i,n)=>({i,n})).filter(x=>x.i.groupId===g.id),open=!collapsedGroups.has(g.id);
   return `<section class="quote-group" data-group-id="${esc(g.id)}"><div class="group-header">
-  <button type="button" class="group-handle" data-group-drag="${esc(g.id)}" tabindex="-1" aria-label="拖曳排序${esc(g.name||'未命名群組')}群組" title="拖曳以調整群組順序">⠿</button>
   <button type="button" class="group-toggle" data-toggle-group="${esc(g.id)}" aria-label="${open?'收合':'展開'}${esc(g.name||'未命名群組')}" aria-expanded="${open}" aria-controls="body-${esc(g.id)}"><span class="group-chevron ${open?'is-open':''}" aria-hidden="true"></span></button>
   <div class="group-title-slot"><button type="button" class="group-rename" data-rename-group="${esc(g.id)}" aria-label="重新命名${esc(g.name||'未命名群組')}"><span class="group-name">${esc(g.name||'未命名群組')}</span><span class="rename-pencil" aria-hidden="true">✎</span></button></div>
   <span class="group-meta">${rows.length} 筆 · 小計 ${money(rows.reduce((sum,x)=>sum+amount(x.i),0))} 元</span>
+  <div class="group-order" role="group" aria-label="調整群組順序">
+  <button type="button" class="group-move" data-group-move="${esc(g.id)}" data-direction="-1" aria-label="上移${esc(g.name||'未命名群組')}" title="上移群組" ${groupIndex===0?'disabled':''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="group-move" data-group-move="${esc(g.id)}" data-direction="1" aria-label="下移${esc(g.name||'未命名群組')}" title="下移群組" ${groupIndex===state.groups.length-1?'disabled':''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <button type="button" class="group-delete" data-delete-group="${esc(g.id)}" aria-label="刪除${esc(g.name||'未命名群組')}群組" title="刪除群組"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
   <div class="group-body" id="body-${esc(g.id)}" ${open?'':'hidden'}><div class="row-grid row-labels" aria-hidden="true"><span></span><span>內容</span><span>數量</span><span>尺寸</span><span>${state.mode==='unit'?'單價':'金額'}</span><span></span></div>
   <div class="group-rows">${rows.map(({i,n})=>renderItem(i,n)).join('')}</div><button type="button" class="group-add" data-add-to="${esc(g.id)}">＋ 新增項目</button></div></section>`;
@@ -105,6 +107,7 @@ function openMenu(anchor,kind,keyValue){
 }
 $('addGroup').onclick=()=>{const g=newGroup('');state.groups.push(g);collapsedGroups.delete(g.id);persistCollapse();structureChanged();renameGroup(g.id)};
 $('items').addEventListener('click',e=>{
+ const move=e.target.closest('[data-group-move]');if(move){if(!move.disabled)shiftGroup(move.dataset.groupMove,Number(move.dataset.direction));return}
  const toggle=e.target.closest('[data-toggle-group]');if(toggle){const id=toggle.dataset.toggleGroup;if(collapsedGroups.has(id))collapsedGroups.delete(id);else collapsedGroups.add(id);persistCollapse();renderItems();return}
  const rename=e.target.closest('[data-rename-group]');if(rename){renameGroup(rename.dataset.renameGroup);return}
  const add=e.target.closest('[data-add-to]');if(add){addItem(add.dataset.addTo);return}
@@ -125,35 +128,40 @@ document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target)&&!
 document.addEventListener('keydown',e=>{if(!menu)return;if(e.key==='Escape'){e.preventDefault();closeMenu(true)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const buttons=Array.from(menu.querySelectorAll('button:not(:disabled)'));let n=buttons.indexOf(document.activeElement);n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(n+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[n]?.focus()}});
 let editorWidth=0;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width!==editorWidth){editorWidth=width;requestAnimationFrame(()=>$('items').querySelectorAll('textarea').forEach(grow))}}).observe(document.querySelector('.form-panel'));
 document.querySelector('.form-panel').addEventListener('scroll',()=>positionMenu());addEventListener('resize',()=>closeMenu());
-let pointerSort=null,dragGhost=null,sortFrame=null,draggedGroup=null;
-function clearDrag(){document.querySelectorAll('.is-dragging,.drag-target,.drop-before,.drop-after,.group-drop-before,.group-drop-after').forEach(el=>el.classList.remove('is-dragging','drag-target','drop-before','drop-after','group-drop-before','group-drop-after'))}
+let pointerSort=null,dragGhost=null,sortFrame=null;
+function clearDrag(){document.querySelectorAll('.is-dragging,.drag-target,.drop-before,.drop-after').forEach(el=>el.classList.remove('is-dragging','drag-target','drop-before','drop-after'))}
 function dragTarget(x,y){const el=document.elementFromPoint(x,y),group=el?.closest('#items .quote-group');if(!group)return null;const row=el.closest('.item');return {groupId:group.dataset.groupId,group,row,item:row?state.items[Number(row.dataset.index)]:null,after:row?y>=row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}
-function groupDragTarget(x,y){const card=document.elementFromPoint(x,y)?.closest('#items .quote-group');if(!card)return null;const rect=card.getBoundingClientRect();return {groupId:card.dataset.groupId,card,after:y>=rect.top+rect.height/2}}
-function moveGroup(group,targetId,after){if(group.id===targetId)return;const old=state.groups.indexOf(group),target=state.groups.find(g=>g.id===targetId);if(old<0||!target)return;state.groups.splice(old,1);const at=state.groups.indexOf(target)+(after?1:0);state.groups.splice(at,0,group);structureChanged()}
+function shiftGroup(id,direction){
+ const from=state.groups.findIndex(g=>g.id===id),to=from+direction;
+ if(from<0||![-1,1].includes(direction)||to<0||to>=state.groups.length)return;
+ const [group]=state.groups.splice(from,1);state.groups.splice(to,0,group);structureChanged();
+ const card=Array.from($('items').querySelectorAll('.quote-group')).find(el=>el.dataset.groupId===id);
+ const next=card?.querySelector(`[data-direction="${direction}"]`);
+ (next&&!next.disabled?next:card?.querySelector('.group-toggle'))?.focus({preventScroll:true});
+}
 function paintDrag(){
- if(!pointerSort||(!draggedItem&&!draggedGroup))return;document.querySelectorAll('.drag-target,.drop-before,.drop-after,.group-drop-before,.group-drop-after').forEach(el=>el.classList.remove('drag-target','drop-before','drop-after','group-drop-before','group-drop-after'));
- if(draggedGroup){const target=groupDragTarget(pointerSort.x,pointerSort.y);if(target&&target.groupId!==draggedGroup.id)target.card.classList.add(target.after?'group-drop-after':'group-drop-before')}
- else{const target=dragTarget(pointerSort.x,pointerSort.y);target?.group.classList.add('drag-target');if(target?.row&&target.item!==draggedItem)target.row.classList.add(target.after?'drop-after':'drop-before')}
+ if(!pointerSort||!draggedItem)return;document.querySelectorAll('.drag-target,.drop-before,.drop-after').forEach(el=>el.classList.remove('drag-target','drop-before','drop-after'));
+ const target=dragTarget(pointerSort.x,pointerSort.y);target?.group.classList.add('drag-target');if(target?.row&&target.item!==draggedItem)target.row.classList.add(target.after?'drop-after':'drop-before');
  if(dragGhost){dragGhost.style.left=Math.min(innerWidth-180,pointerSort.x+12)+'px';dragGhost.style.top=pointerSort.y+12+'px'}
 }
 function scrollDuringDrag(){
- if(!pointerSort||(!draggedItem&&!draggedGroup))return;const panel=document.querySelector('.form-panel'),r=panel.getBoundingClientRect(),y=pointerSort.y;
+ if(!pointerSort||!draggedItem)return;const panel=document.querySelector('.form-panel'),r=panel.getBoundingClientRect(),y=pointerSort.y;
  if(y<r.top+42)panel.scrollTop-=12;else if(y>r.bottom-42)panel.scrollTop+=12;paintDrag();sortFrame=requestAnimationFrame(scrollDuringDrag);
 }
 function endPointerSort(apply){
- if(!pointerSort)return;const current=pointerSort,item=draggedItem,group=draggedGroup,target=apply&&(item||group)?(group?groupDragTarget(current.x,current.y):dragTarget(current.x,current.y)):null;
+ if(!pointerSort)return;const current=pointerSort,item=draggedItem,target=apply&&item?dragTarget(current.x,current.y):null;
  if(current.handle.hasPointerCapture(current.id))current.handle.releasePointerCapture(current.id);
- pointerSort=null;draggedItem=null;draggedGroup=null;cancelAnimationFrame(sortFrame);dragGhost?.remove();dragGhost=null;document.body.classList.remove('row-sorting');clearDrag();
- if(target&&group)moveGroup(group,target.groupId,target.after);else if(target&&item)moveItem(item,target.groupId,target.item,target.after);
+ pointerSort=null;draggedItem=null;cancelAnimationFrame(sortFrame);dragGhost?.remove();dragGhost=null;document.body.classList.remove('row-sorting');clearDrag();
+ if(target&&item)moveItem(item,target.groupId,target.item,target.after);
 }
 $('items').addEventListener('pointerdown',e=>{
- const handle=e.target.closest('[data-group-drag],[data-drag]');if(!handle||e.button!==0)return;e.preventDefault();const group=handle.dataset.groupDrag?state.groups.find(g=>g.id===handle.dataset.groupDrag):null;
- pointerSort={id:e.pointerId,handle,group,item:group?null:state.items[Number(handle.dataset.drag)],startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY};handle.setPointerCapture(e.pointerId);
+ const handle=e.target.closest('[data-drag]');if(!handle||e.button!==0)return;e.preventDefault();
+ pointerSort={id:e.pointerId,handle,item:state.items[Number(handle.dataset.drag)],startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY};handle.setPointerCapture(e.pointerId);
 });
 document.addEventListener('pointermove',e=>{
  if(!pointerSort||e.pointerId!==pointerSort.id)return;pointerSort.x=e.clientX;pointerSort.y=e.clientY;
- if(!draggedItem&&!draggedGroup&&Math.hypot(e.clientX-pointerSort.startX,e.clientY-pointerSort.startY)>5){draggedGroup=pointerSort.group;draggedItem=pointerSort.item;closeMenu();pointerSort.handle.closest(draggedGroup?'.quote-group':'.item').classList.add('is-dragging');document.body.classList.add('row-sorting');dragGhost=document.createElement('div');dragGhost.className='row-drag-ghost';dragGhost.textContent=draggedGroup?(draggedGroup.name||'未命名群組'):(draggedItem.content||'移動項目');document.body.appendChild(dragGhost);sortFrame=requestAnimationFrame(scrollDuringDrag)}
- if(draggedItem||draggedGroup){e.preventDefault();paintDrag()}
+ if(!draggedItem&&Math.hypot(e.clientX-pointerSort.startX,e.clientY-pointerSort.startY)>5){draggedItem=pointerSort.item;closeMenu();pointerSort.handle.closest('.item').classList.add('is-dragging');document.body.classList.add('row-sorting');dragGhost=document.createElement('div');dragGhost.className='row-drag-ghost';dragGhost.textContent=draggedItem.content||'移動項目';document.body.appendChild(dragGhost);sortFrame=requestAnimationFrame(scrollDuringDrag)}
+ if(draggedItem){e.preventDefault();paintDrag()}
 },{passive:false});
 document.addEventListener('pointerup',e=>{if(pointerSort&&e.pointerId===pointerSort.id){pointerSort.x=e.clientX;pointerSort.y=e.clientY;endPointerSort(true)}});
 document.addEventListener('pointercancel',()=>endPointerSort(false));addEventListener('blur',()=>endPointerSort(false));
