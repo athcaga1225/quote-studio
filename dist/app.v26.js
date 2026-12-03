@@ -1,12 +1,8 @@
 const template={title:'嬌聯雙11報價單',date:'2026-11-09',customer:'悅鳴數位廣告有限公司',contact:'毛毛',phone:'',mobile:'',address:'',email:'',sender:'',senderMobile:'',senderEmail:'',notes:'',mode:'line',items:[['第1次直播','板1,2,3,4,7（板8共用設計）',5,'A3+A2*1',10000],['','板5,板6（換產品,顏色,文字）',2,'A3',2000],['','預告視覺',1,'1：1',2000],['','預告視覺resize',1,'9：16',750],['第2次直播','蘇菲板1–板2＋resize*2',3,'A3+A2*1',5500],['','預告視覺圖（蘇菲換顏色,人物）',2,'1：1',1500],['','預告視覺resize',1,'9：16',750]].map(([group,content,qty,size,price])=>({group,content,qty,size,price}))};
 const key='yueming-quote-v1';let state=structuredClone(template);try{let saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.items)&&saved.items.every(x=>typeof x==='object'&&x))state={...state,...saved}}catch(e){}const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>Math.round(n).toLocaleString('en-US');const numeric=v=>Math.max(0,Number(v)||0);const amount=i=>Math.round(numeric(i.price)*(state.mode==='unit'?numeric(i.qty):1));
 function fields(id,spec){$(id).innerHTML=spec.map(([k,l,t,full])=>`<label class="${full?'full':''}">${l}<input data-field="${k}" type="${t||'text'}" value="${esc(state[k])}" ${k==='title'?'maxlength="100"':''}></label>`).join('')}
-function init(){normalizeGroups();if(!hasCollapsePreference){state.groups.slice(1).forEach(g=>collapsedGroups.add(g.id));hasCollapsePreference=true;persistCollapse()}try{localStorage.setItem(key,JSON.stringify(state))}catch{}fields('basicFields',[['title','報價單名稱','text',true],['date','報價日期','date']]);fields('customerFields',[['customer','客戶名稱'],['contact','聯絡人'],['phone','電話','tel'],['mobile','行動電話','tel'],['email','電子郵件','email',true],['address','公司地址','text',true]]);fields('senderFields',[['sender','報價方聯絡人'],['senderMobile','行動電話','tel'],['senderEmail','電子郵件','email',true]]);$('notes').value=state.notes;$('mode').value=state.mode;renderItems();preview()}
+function init(){normalizeGroups();try{localStorage.setItem(key,JSON.stringify(state))}catch{}fields('basicFields',[['title','報價單名稱','text',true],['date','報價日期','date']]);fields('customerFields',[['customer','客戶名稱'],['contact','聯絡人'],['phone','電話','tel'],['mobile','行動電話','tel'],['email','電子郵件','email',true],['address','公司地址','text',true]]);fields('senderFields',[['sender','報價方聯絡人'],['senderMobile','行動電話','tel'],['senderEmail','電子郵件','email',true]]);$('notes').value=state.notes;$('mode').value=state.mode;renderItems();preview()}
 let groupSequence=0;
-const collapseKey=key+'-group-collapse';
-let collapsedGroups=new Set(),hasCollapsePreference=false;
-try{const raw=localStorage.getItem(collapseKey);if(raw){const values=JSON.parse(raw);if(Array.isArray(values)){collapsedGroups=new Set(values);hasCollapsePreference=true}}}catch{}
-function persistCollapse(){try{localStorage.setItem(collapseKey,JSON.stringify([...collapsedGroups]))}catch{}}
 function newGroup(name=''){return {id:'group-'+Date.now().toString(36)+'-'+groupSequence++,name}}
 function normalizeGroups(){
  if(!Array.isArray(state.groups)||!state.groups.length){
@@ -22,7 +18,6 @@ let menu=null,menuAnchor=null,toastTimer=null,undoAction=null,draggedItem=null;
 function groupEntries(id){return state.items.filter(i=>i.groupId===id)}
 function grow(el){el.style.height='auto';el.style.height=Math.max(36,el.scrollHeight+2)+'px'}
 function focusItem(item,prop='content'){
- if(collapsedGroups.has(item.groupId)){collapsedGroups.delete(item.groupId);persistCollapse();renderItems()}
  const index=state.items.indexOf(item),el=$('items').querySelector(`[data-index="${index}"] [data-prop="${prop}"]`);el?.focus();
 }
 function updateItemSummaries(){
@@ -44,23 +39,22 @@ function renderItems(){
  if(document.activeElement?.closest('#items'))document.activeElement.blur();
  closeMenu();
  $('items').innerHTML=state.groups.map((g,groupIndex)=>{
-  const rows=state.items.map((i,n)=>({i,n})).filter(x=>x.i.groupId===g.id),open=!collapsedGroups.has(g.id);
+  const rows=state.items.map((i,n)=>({i,n})).filter(x=>x.i.groupId===g.id);
   return `<section class="quote-group" data-group-id="${esc(g.id)}"><div class="group-header">
-  <button type="button" class="group-toggle" data-toggle-group="${esc(g.id)}" aria-label="${open?'收合':'展開'}${esc(g.name||'未命名群組')}" aria-expanded="${open}" aria-controls="body-${esc(g.id)}"><span class="group-chevron ${open?'is-open':''}" aria-hidden="true"></span></button>
   <div class="group-title-slot"><button type="button" class="group-rename" data-rename-group="${esc(g.id)}" aria-label="重新命名${esc(g.name||'未命名群組')}"><span class="group-name">${esc(g.name||'未命名群組')}</span><span class="rename-pencil" aria-hidden="true">✎</span></button></div>
   <span class="group-meta">${rows.length} 筆 · 小計 ${money(rows.reduce((sum,x)=>sum+amount(x.i),0))} 元</span>
   <div class="group-order" role="group" aria-label="調整群組順序">
   <button type="button" class="group-move" data-group-move="${esc(g.id)}" data-direction="-1" aria-label="上移${esc(g.name||'未命名群組')}" title="上移群組" ${groupIndex===0?'disabled':''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="group-move" data-group-move="${esc(g.id)}" data-direction="1" aria-label="下移${esc(g.name||'未命名群組')}" title="下移群組" ${groupIndex===state.groups.length-1?'disabled':''}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <button type="button" class="group-delete" data-delete-group="${esc(g.id)}" aria-label="刪除${esc(g.name||'未命名群組')}群組" title="刪除群組"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
-  <div class="group-body" id="body-${esc(g.id)}" ${open?'':'hidden'}><div class="row-grid row-labels" aria-hidden="true"><span></span><span>內容</span><span>數量</span><span>尺寸</span><span>${state.mode==='unit'?'單價':'金額'}</span><span></span></div>
+  <div class="group-body" id="body-${esc(g.id)}"><div class="row-grid row-labels" aria-hidden="true"><span></span><span>內容</span><span>數量</span><span>尺寸</span><span>${state.mode==='unit'?'單價':'金額'}</span><span></span></div>
   <div class="group-rows">${rows.map(({i,n})=>renderItem(i,n)).join('')}</div><button type="button" class="group-add" data-add-to="${esc(g.id)}">＋ 新增項目</button></div></section>`;
  }).join('');updateItemSummaries();requestAnimationFrame(()=>$('items').querySelectorAll('textarea').forEach(grow));
 }
 function structureChanged(focus){normalizeGroups();renderItems();save();if(focus)focusItem(focus)}
 function addItem(groupId){
  const g=state.groups.find(g=>g.id===groupId);if(!g)return;
- const item={groupId:g.id,group:'',content:'',qty:1,size:'',price:0};state.items.push(item);collapsedGroups.delete(g.id);persistCollapse();structureChanged(item);
+ const item={groupId:g.id,group:'',content:'',qty:1,size:'',price:0};state.items.push(item);structureChanged(item);
 }
 function renameGroup(id){
  closeMenu();const g=state.groups.find(g=>g.id===id),card=Array.from($('items').querySelectorAll('.quote-group')).find(el=>el.dataset.groupId===id);if(!g||!card)return;
@@ -88,7 +82,7 @@ function deleteGroup(id){
 function moveItem(item,groupId,target=null,after=false){
  const old=state.items.indexOf(item);if(old<0||target===item)return;state.items.splice(old,1);item.groupId=groupId;
  let at;if(target){at=state.items.indexOf(target)+(after?1:0)}else{const siblings=groupEntries(groupId);at=siblings.length?state.items.indexOf(siblings[siblings.length-1])+1:state.items.length}
- state.items.splice(Math.max(0,at),0,item);collapsedGroups.delete(groupId);persistCollapse();structureChanged();
+ state.items.splice(Math.max(0,at),0,item);structureChanged();
 }
 function closeMenu(restoreFocus=false){menu?.remove();menu=null;if(restoreFocus&&menuAnchor?.isConnected)menuAnchor.focus();menuAnchor=null}
 function positionMenu(){if(!menu||!menuAnchor)return;const r=menuAnchor.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.right-menu.offsetWidth))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-menu.offsetHeight-8,r.bottom+5))+'px'}
@@ -99,16 +93,15 @@ function openMenu(anchor,kind,keyValue){
  {
   const item=state.items[Number(keyValue)];if(!item)return;
   menu.append(menuButton('複製這一筆',()=>{const clone=structuredClone(item);state.items.splice(state.items.indexOf(item)+1,0,clone);structureChanged(clone)}));
-  const move=menuButton('移動到其他群組 ›',()=>{});move.disabled=state.groups.length<2;move.setAttribute('aria-haspopup','menu');move.onclick=()=>{
+  const move=menuButton('移動到其他群組',()=>{});move.classList.add('menu-submenu');move.insertAdjacentHTML('beforeend','<svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');move.disabled=state.groups.length<2;move.setAttribute('aria-haspopup','menu');move.onclick=()=>{
    menu.replaceChildren();const back=menuButton('返回項目選單',()=>openMenu(anchor,kind,keyValue));menu.append(back);divider();state.groups.filter(g=>g.id!==item.groupId).forEach(g=>menu.append(menuButton(g.name||'未命名群組',()=>moveItem(item,g.id))));positionMenu();menu.querySelector('button')?.focus();
   };menu.append(move);divider();menu.append(menuButton('刪除',()=>deleteItem(item),{danger:true}));
  }
  document.body.appendChild(menu);positionMenu();menu.querySelector('button:not(:disabled)')?.focus();
 }
-$('addGroup').onclick=()=>{const g=newGroup('');state.groups.push(g);collapsedGroups.delete(g.id);persistCollapse();structureChanged();renameGroup(g.id)};
+$('addGroup').onclick=()=>{const g=newGroup('');state.groups.push(g);structureChanged();renameGroup(g.id)};
 $('items').addEventListener('click',e=>{
  const move=e.target.closest('[data-group-move]');if(move){if(!move.disabled)shiftGroup(move.dataset.groupMove,Number(move.dataset.direction));return}
- const toggle=e.target.closest('[data-toggle-group]');if(toggle){const id=toggle.dataset.toggleGroup;if(collapsedGroups.has(id))collapsedGroups.delete(id);else collapsedGroups.add(id);persistCollapse();renderItems();return}
  const rename=e.target.closest('[data-rename-group]');if(rename){renameGroup(rename.dataset.renameGroup);return}
  const add=e.target.closest('[data-add-to]');if(add){addItem(add.dataset.addTo);return}
  const group=e.target.closest('[data-delete-group]');if(group){deleteGroup(group.dataset.deleteGroup);return}
@@ -137,7 +130,7 @@ function shiftGroup(id,direction){
  const [group]=state.groups.splice(from,1);state.groups.splice(to,0,group);structureChanged();
  const card=Array.from($('items').querySelectorAll('.quote-group')).find(el=>el.dataset.groupId===id);
  const next=card?.querySelector(`[data-direction="${direction}"]`);
- (next&&!next.disabled?next:card?.querySelector('.group-toggle'))?.focus({preventScroll:true});
+ (next&&!next.disabled?next:card?.querySelector('.group-rename'))?.focus({preventScroll:true});
 }
 function paintDrag(){
  if(!pointerSort||!draggedItem)return;document.querySelectorAll('.drag-target,.drop-before,.drop-after').forEach(el=>el.classList.remove('drag-target','drop-before','drop-after'));

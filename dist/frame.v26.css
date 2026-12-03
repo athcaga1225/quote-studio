@@ -40,15 +40,14 @@
  .items-summary{margin-left:auto;font-size:13px;color:var(--row-muted);white-space:nowrap}
  .items-editor .quote-group{border:1px solid var(--row-border);border-radius:12px;background:#fff;margin-bottom:16px;overflow:hidden}
  .items-editor .group-header{display:flex;align-items:center;gap:5px;min-height:52px;padding:8px 10px;background:#F3F5F2}
- .items-editor .group-toggle,.items-editor .group-delete,.items-editor .row-more,.items-editor .row-handle{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:0;box-shadow:none;border-radius:5px;color:var(--row-muted);height:32px;flex-shrink:0}
- .items-editor .group-toggle{width:24px}.items-editor .row-more{width:32px;font-size:23px;letter-spacing:1px}.items-editor .row-handle{width:20px;font-size:22px;cursor:grab;user-select:none}
- .items-editor .group-toggle:hover,.items-editor .group-delete:hover,.items-editor .row-more:hover,.items-editor .row-handle:hover{background:#e8ede7;color:var(--row-green)}
- .items-editor .group-chevron{width:7px;height:7px;display:block;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg)}.items-editor .group-chevron.is-open{transform:rotate(45deg) translateY(-2px)}
+ .items-editor .group-delete,.items-editor .row-more,.items-editor .row-handle{display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:0;box-shadow:none;border-radius:5px;color:var(--row-muted);height:32px;flex-shrink:0}
+ .items-editor .row-more{width:32px;font-size:23px;letter-spacing:1px}.items-editor .row-handle{width:20px;font-size:22px;cursor:grab;user-select:none}
+ .items-editor .group-delete:hover,.items-editor .row-more:hover,.items-editor .row-handle:hover{background:#e8ede7;color:var(--row-green)}
  .items-editor .group-title-slot{flex:1;min-width:0}.items-editor .group-rename{display:flex;align-items:center;gap:6px;text-align:left;max-width:100%;border:0;box-shadow:none;background:transparent;padding:4px;font-size:14px;font-weight:600;color:var(--row-text);border-radius:4px}
  .items-editor .group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.items-editor .rename-pencil{font-size:13px;font-weight:400;color:#8a978f;flex-shrink:0}
  .items-editor .group-inline-name{margin:0;padding:6px 7px;height:34px;font-size:14px;width:100%;min-width:0;border-color:var(--row-green)}
  .items-editor .group-meta{font-size:12px;white-space:nowrap;color:var(--row-muted);margin-left:6px}
- .items-editor .group-body{padding:0 10px 10px}.items-editor .group-body[hidden]{display:none}
+ .items-editor .group-body{padding:0 10px 10px}
  .items-editor .row-grid{display:grid;grid-template-columns:20px minmax(0,1fr) 64px 120px 100px 32px;gap:10px;align-items:start}
  .items-editor .row-labels{font-size:12px;color:var(--row-muted);padding:9px 0 5px;line-height:18px}.items-editor .row-labels span:nth-child(3){text-align:center}.items-editor .row-labels span:nth-child(5){text-align:right;padding-right:8px}
  .items-editor .item{padding:7px 0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;min-width:0;position:relative;overflow:visible}
@@ -97,3 +96,5 @@
 @media screen{.items-editor .group-delete{width:28px;height:28px;margin-left:6px;border-radius:6px;color:#8b948e;font-size:0;letter-spacing:0}.items-editor .group-delete svg{display:block;flex:none;pointer-events:none}.items-editor .group-delete:hover{background:#fbeceb;color:#B3261E}}
 
 @media screen{.items-editor .group-order{display:flex;align-items:center;gap:0;flex-shrink:0;margin-left:6px}.items-editor .group-move{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;box-shadow:none;color:#7f8e83}.items-editor .group-move svg{display:block;pointer-events:none}.items-editor .group-move:hover:not(:disabled){background:#e8ede7;color:#2F5545}.items-editor .group-move:disabled{color:#c6cdc7;cursor:default}.items-editor .group-delete{margin-left:4px}}
+
+@media screen{.items-editor .rename-pencil{display:inline-block;transform:scaleX(-1)}.editor-menu .menu-submenu{display:flex;align-items:center;justify-content:space-between;gap:24px}.editor-menu .menu-submenu svg{display:block;flex-shrink:0;pointer-events:none}.items-editor .group-header{padding-left:14px}}
