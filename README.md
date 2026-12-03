@@ -27,7 +27,7 @@ python3 -m http.server 3000 --directory dist
 - `dist/pdf-export.v22.js`：向量 PDF 與嵌入中文字型。
 - `dist/table-rules.v22.js`：預覽與 PDF 共用表格線位置。
 - `dist/style.v30.css`：報價單樣式。
-- `dist/frame.v27.css`：App 介面樣式。
+- `dist/frame.v31.css`：App 介面樣式。
 
 `dist/vendor/` 及 `dist/fonts/` 含第三方授權文件。範本資料在 app 檔案內；正式使用前可替換成自己的範本。
 
