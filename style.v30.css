@@ -56,3 +56,6 @@ details.item{padding:0;overflow:hidden}
 @page{@bottom-center{content:"";width:100%;border-top:0.65mm solid #245c4b;vertical-align:top}}
 
 .doc-info>.info-wide{grid-column:1/-1}.quote-table td{border-bottom:1px solid #d8e0da}.quote-table td+td{border-left:1px solid #d8e0da}
+
+.doc-heading{align-items:flex-end}.doc-heading h3{font-weight:700}.doc-subtitle{margin-top:2mm;color:#8a978f;font-size:8.5pt;font-weight:500;letter-spacing:2.4pt;line-height:1.4}.doc-date{padding-bottom:0;text-align:right;color:#254a3c;font-size:12pt;font-weight:500;line-height:1.5;font-variant-numeric:tabular-nums}.doc-date span{margin-bottom:1mm;color:#76877d;font-size:9pt;font-weight:600;letter-spacing:0}.doc-date time{white-space:nowrap}
+@media print{.doc-heading h3{font-weight:700}.doc-date{font-size:12pt}.doc-date span{font-size:9pt}}
