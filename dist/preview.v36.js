@@ -10,7 +10,7 @@ class QuoteTableHeaders extends Paged.Handler {
 }
 Paged.registerHandlers(QuoteTableHeaders);
 function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.appendChild(script)})}
-async function loadPdfTools(){await Promise.all([loadScript('vendor/pdf-lib.min.js'),loadScript('vendor/fontkit.min.js')]);await loadScript('pdf-export.v22.js')}
+async function loadPdfTools(){await Promise.all([loadScript('vendor/pdf-lib.min.js'),loadScript('vendor/fontkit.min.js')]);await loadScript('vendor/font-subset.v36.js');await loadScript('pdf-export.v36.js')}
 const host=document.getElementById('pages');let pages=[],current=0,revision=0,rendering=false,hasRendered=false,focusRef=null;
 const tell=data=>parent.postMessage({quotePreview:true,revision,...data},location.origin);
 function selectPage(index){if(!hasRendered)return;current=Math.max(0,Math.min(index,pages.length-1));pages.forEach((p,n)=>p.classList.toggle('current-page',n===current));tell({type:'page',index:current,total:pages.length})}

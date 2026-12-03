@@ -4,7 +4,9 @@
  function color(value){const n=value?.match(/[\d.]+/g)?.map(Number);if(!n||n.length<3||(n.length>3&&n[3]===0))return null;return {color:PDFLib.rgb(n[0]/255,n[1]/255,n[2]/255),opacity:n[3]??1}}
  async function exportPages(pages,title){
   const pdf=await PDFLib.PDFDocument.create();pdf.registerFontkit(fontkit);pdf.setTitle(title||'報價單');pdf.setCreator('報價工作室');
-  const [regular,bold]=await Promise.all([pdf.embedFont(await bytes('fonts/QuoteSans-Regular.ttf'),{subset:false}),pdf.embedFont(await bytes('fonts/QuoteSans-Bold.ttf'),{subset:false})]);const sets=new Map([[regular,new Set(regular.getCharacterSet())],[bold,new Set(bold.getCharacterSet())]]);
+  const points=[...new Set(Array.from(pages.map(p=>p.textContent).join('')).map(c=>c.codePointAt(0)))];
+  async function embed(url){const original=await bytes(url);let compact;try{compact=subsetQuoteFont(original,points)}catch(error){console.warn('Font subset failed; using full font',error);compact=original}return pdf.embedFont(compact,{subset:false})}
+  const [regular,bold]=await Promise.all([embed('fonts/QuoteSans-Regular.ttf'),embed('fonts/QuoteSans-Bold.ttf')]);const sets=new Map([[regular,new Set(regular.getCharacterSet())],[bold,new Set(bold.getCharacterSet())]]);
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),metricCache=new Map();
   for(const element of pages){
    const box=element.getBoundingClientRect(),page=pdf.addPage([210/25.4*72,297/25.4*72]),sx=page.getWidth()/box.width,sy=page.getHeight()/box.height;

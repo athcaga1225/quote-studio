@@ -22,9 +22,9 @@ python3 -m http.server 3000 --directory dist
 ## 原始碼
 
 - `dist/app.v30.js`：報價資料與編輯器。
-- `dist/frame.v30.js`：預覽同步、縮放、拖曳平移、另存 PDF。
-- `dist/preview.v22.js`：Paged.js 分頁與預覽標亮。
-- `dist/pdf-export.v22.js`：向量 PDF 與嵌入中文字型。
+- `dist/frame.v36.js`：預覽同步、縮放、拖曳平移、另存 PDF。
+- `dist/preview.v36.js`：Paged.js 分頁與預覽標亮。
+- `dist/pdf-export.v36.js`：向量 PDF 與嵌入中文字型。
 - `dist/table-rules.v22.js`：預覽與 PDF 共用表格線位置。
 - `dist/style.v30.css`：報價單樣式。
 - `dist/frame.v33.css`：App 介面樣式。
