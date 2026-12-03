@@ -50,7 +50,7 @@ function renderItems(){
   <button type="button" class="group-toggle" data-toggle-group="${esc(g.id)}" aria-label="${open?'收合':'展開'}${esc(g.name||'未命名群組')}" aria-expanded="${open}" aria-controls="body-${esc(g.id)}"><span class="group-chevron ${open?'is-open':''}" aria-hidden="true"></span></button>
   <div class="group-title-slot"><button type="button" class="group-rename" data-rename-group="${esc(g.id)}" aria-label="重新命名${esc(g.name||'未命名群組')}"><span class="group-name">${esc(g.name||'未命名群組')}</span><span class="rename-pencil" aria-hidden="true">✎</span></button></div>
   <span class="group-meta">${rows.length} 筆 · 小計 ${money(rows.reduce((sum,x)=>sum+amount(x.i),0))} 元</span>
-  <button type="button" class="group-more" data-group-menu="${esc(g.id)}" aria-label="${esc(g.name||'未命名群組')}群組選單" aria-haspopup="menu">⋯</button></div>
+  <button type="button" class="group-delete" data-delete-group="${esc(g.id)}" aria-label="刪除${esc(g.name||'未命名群組')}群組" title="刪除群組">×</button></div>
   <div class="group-body" id="body-${esc(g.id)}" ${open?'':'hidden'}><div class="row-grid row-labels" aria-hidden="true"><span></span><span>內容</span><span>數量</span><span>尺寸</span><span>${state.mode==='unit'?'單價':'金額'}</span><span></span></div>
   <div class="group-rows">${rows.map(({i,n})=>renderItem(i,n)).join('')}</div><button type="button" class="group-add" data-add-to="${esc(g.id)}">＋ 新增項目</button></div></section>`;
  }).join('');updateItemSummaries();requestAnimationFrame(()=>$('items').querySelectorAll('textarea').forEach(grow));
@@ -92,11 +92,9 @@ function closeMenu(restoreFocus=false){menu?.remove();menu=null;if(restoreFocus&
 function positionMenu(){if(!menu||!menuAnchor)return;const r=menuAnchor.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.right-menu.offsetWidth))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-menu.offsetHeight-8,r.bottom+5))+'px'}
 function menuButton(text,action,{danger=false,disabled=false}={}){const b=document.createElement('button');b.type='button';b.role='menuitem';b.textContent=text;b.disabled=disabled;if(danger)b.className='danger';b.onclick=()=>{closeMenu();action()};return b}
 function openMenu(anchor,kind,keyValue){
- closeMenu();menuAnchor=anchor;menu=document.createElement('div');menu.className='editor-menu';menu.role='menu';menu.setAttribute('aria-label',kind==='group'?'群組操作':'項目操作');
+ closeMenu();menuAnchor=anchor;menu=document.createElement('div');menu.className='editor-menu';menu.role='menu';menu.setAttribute('aria-label','項目操作');
  const divider=()=>{const line=document.createElement('div');line.className='menu-divider';line.role='separator';menu.appendChild(line)};
- if(kind==='group'){
-  menu.append(menuButton('重新命名',()=>renameGroup(keyValue)));divider();menu.append(menuButton('刪除群組',()=>deleteGroup(keyValue),{danger:true}));
- }else{
+ {
   const item=state.items[Number(keyValue)];if(!item)return;
   menu.append(menuButton('複製這一筆',()=>{const clone=structuredClone(item);state.items.splice(state.items.indexOf(item)+1,0,clone);structureChanged(clone)}));
   const move=menuButton('移動到其他群組 ›',()=>{});move.disabled=state.groups.length<2;move.setAttribute('aria-haspopup','menu');move.onclick=()=>{
@@ -110,7 +108,7 @@ $('items').addEventListener('click',e=>{
  const toggle=e.target.closest('[data-toggle-group]');if(toggle){const id=toggle.dataset.toggleGroup;if(collapsedGroups.has(id))collapsedGroups.delete(id);else collapsedGroups.add(id);persistCollapse();renderItems();return}
  const rename=e.target.closest('[data-rename-group]');if(rename){renameGroup(rename.dataset.renameGroup);return}
  const add=e.target.closest('[data-add-to]');if(add){addItem(add.dataset.addTo);return}
- const group=e.target.closest('[data-group-menu]');if(group){openMenu(group,'group',group.dataset.groupMenu);return}
+ const group=e.target.closest('[data-delete-group]');if(group){deleteGroup(group.dataset.deleteGroup);return}
  const item=e.target.closest('[data-item-menu]');if(item)openMenu(item,'item',item.dataset.itemMenu);
 });
 $('items').addEventListener('focusin',e=>{if(e.target.dataset.prop==='price'){const i=state.items[Number(e.target.closest('.item').dataset.index)];e.target.value=String(numeric(i.price))}});
