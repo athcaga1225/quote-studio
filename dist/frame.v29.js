@@ -31,7 +31,6 @@
   const clone=source.cloneNode(true),table=clone.querySelector('table'),cols=document.createElement('colgroup');[19,34,10,20,17].forEach(width=>{const col=document.createElement('col');col.style.width=width+'%';cols.appendChild(col)});table.prepend(cols);
   const mark=(el,ref)=>{if(el)el.dataset.quoteRef=ref};mark(clone.querySelector('h3'),'title');mark(clone.querySelector('.doc-date'),'date');const info=clone.querySelector('.doc-info');['customer','phone','contact','mobile','email','address'].forEach((k,n)=>mark(info.children[n],k));const footer=clone.querySelector('.doc-footer .doc-info');['sender','senderMobile','senderEmail','date'].forEach((k,n)=>mark(footer.children[n],k));mark(clone.querySelector('.doc-notes'),'notes');clone.querySelectorAll('tbody tr').forEach((row,n)=>{['group','content','qty','size','price'].forEach((k,c)=>mark(row.children[c],`item-${n}-${k}`));if(state.items[n]?.group)mark(row.children[0],'group-'+state.items[n].groupId)});return clone.outerHTML;
  }
- function toolbar(){document.getElementById('currentTitle').textContent=document.querySelector('[data-field="title"]')?.value||'報價單'}
  function documentKey(){return source.innerHTML+'|'+state.items.map(i=>i.groupId).join(',')}
  function disposeJob(){if(job){clearTimeout(job.watchdog);job.frame.remove();job=null}}
  function recover(failed){
@@ -39,7 +38,7 @@
   if(attempt===0){status.textContent='正在重試…';launch(1)}else{status.textContent='預覽更新失敗';retryButton.hidden=false;if(!displayedVersion){loading.hidden=false;loading.textContent='預覽暫時無法完成，請按「重試預覽」。'}}
  }
  function launch(attempt=0){
-  clearTimeout(debounceTimer);disposeJob();toolbar();status.textContent=attempt?'正在重試…':'更新中…';retryButton.hidden=true;
+  clearTimeout(debounceTimer);disposeJob();status.textContent=attempt?'正在重試…':'更新中…';retryButton.hidden=true;
   const candidate=document.createElement('iframe');candidate.className='a4-page';candidate.title='報價預覽處理中';candidate.tabIndex=-1;candidate.setAttribute('aria-hidden','true');candidate.style.position='fixed';candidate.style.left='-10000px';candidate.style.top='-10000px';candidate.style.visibility='hidden';
   const current={frame:candidate,version,html:markedSource(),attempt,started:false,watchdog:null};job=current;
   current.watchdog=setTimeout(()=>recover(current),12000);
@@ -47,7 +46,7 @@
  }
  function begin(current){if(job!==current||current.started||current.version!==version)return;current.started=true;post(current.frame,{type:'render',html:current.html,css,revision:current.version,index})}
  function changed(){
-  toolbar();const key=documentKey();if(key===lastDocumentKey)return;lastDocumentKey=key;version++;disposeJob();status.textContent='更新中…';retryButton.hidden=true;clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>launch(),180);
+  const key=documentKey();if(key===lastDocumentKey)return;lastDocumentKey=key;version++;disposeJob();status.textContent='更新中…';retryButton.hidden=true;clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>launch(),180);
  }
  new MutationObserver(changed).observe(source,{childList:true,subtree:true});
  addEventListener('message',e=>{
@@ -93,5 +92,5 @@
   finally{pdfBusy=false;pdfButton.disabled=false;pdfButton.textContent=label}
  };
 
- retryButton.onclick=()=>launch();lastDocumentKey=documentKey();toolbar();fit();launch();
+ retryButton.onclick=()=>launch();lastDocumentKey=documentKey();fit();launch();
 })();
