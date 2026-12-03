@@ -42,7 +42,7 @@
   const candidate=document.createElement('iframe');candidate.className='a4-page';candidate.title='報價預覽處理中';candidate.tabIndex=-1;candidate.setAttribute('aria-hidden','true');candidate.style.position='fixed';candidate.style.left='-10000px';candidate.style.top='-10000px';candidate.style.visibility='hidden';
   const current={frame:candidate,version,html:markedSource(),attempt,started:false,watchdog:null};job=current;
   current.watchdog=setTimeout(()=>recover(current),12000);
-  candidate.addEventListener('load',()=>begin(current));candidate.src='preview.v22.html?render='+ ++sequence;wrapper.appendChild(candidate);
+  candidate.addEventListener('load',()=>begin(current));candidate.src='preview.v36.html?render='+ ++sequence;wrapper.appendChild(candidate);
  }
  function begin(current){if(job!==current||current.started||current.version!==version)return;current.started=true;post(current.frame,{type:'render',html:current.html,css,revision:current.version,index})}
  function changed(){
@@ -75,7 +75,7 @@
  function startPdf(task){if(pdfJob!==task||task.started)return;task.started=true;post(task.frame,{type:'render',html:task.html,css,revision:version,index:0,exportPdf:true,title:state.title})}
  function createPdf(){return new Promise((resolve,reject)=>{
   const iframe=document.createElement('iframe');iframe.className='a4-page';iframe.title='PDF 產生中';iframe.setAttribute('aria-hidden','true');Object.assign(iframe.style,{position:'fixed',left:'-10000px',top:'-10000px',visibility:'hidden'});
-  const task={frame:iframe,html:markedSource(),resolve,reject,started:false,timer:null};pdfJob=task;task.timer=setTimeout(()=>{if(pdfJob===task){iframe.remove();pdfJob=null;reject(new Error('PDF generation timed out'))}},60000);iframe.addEventListener('load',()=>startPdf(task));iframe.src='preview.v22.html?pdf='+ ++sequence;wrapper.appendChild(iframe);
+  const task={frame:iframe,html:markedSource(),resolve,reject,started:false,timer:null};pdfJob=task;task.timer=setTimeout(()=>{if(pdfJob===task){iframe.remove();pdfJob=null;reject(new Error('PDF generation timed out'))}},60000);iframe.addEventListener('load',()=>startPdf(task));iframe.src='preview.v36.html?pdf='+ ++sequence;wrapper.appendChild(iframe);
  })}
  window.saveQuotePDF=async()=>{
   if(pdfBusy)return;pdfBusy=true;const label=pdfButton.textContent;pdfButton.disabled=true;pdfButton.textContent='產生 PDF…';
