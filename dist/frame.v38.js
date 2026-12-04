@@ -85,9 +85,11 @@
    if(typeof window.showSaveFilePicker==='function'){
     try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'PDF 文件',accept:{'application/pdf':['.pdf']}}]})}catch(error){if(error.name==='AbortError')return;if(error.name!=='SecurityError')throw error}
    }
+   const snapshot=window.quoteExportSnapshot();
    const data=await createPdf(),blob=new Blob([data],{type:'application/pdf'});
    if(handle){const writer=await handle.createWritable();await writer.write(blob);await writer.close();toast('PDF 已另存新檔')}
    else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF 已下載')}
+   window.recordQuoteExport(snapshot);
   }catch(error){console.error('PDF export:',error);toast('PDF 產生失敗，請再試一次。')}
   finally{pdfBusy=false;pdfButton.disabled=false;pdfButton.textContent=label}
  };
