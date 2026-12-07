@@ -34,3 +34,9 @@ python3 -m http.server 3000 --directory dist
 ## 部署
 
 本專案無建置步驟，直接部署 `dist/` 至靜態網站服務。`.openai/hosting.json` 記錄現有 Sites 網站識別，請勿在建立另一個網站時沿用該識別。
+
+## 個人雲端同步
+
+Google 登入僅允許 athcaga357@gmail.com；Firestore 權限必須另外發布根目錄 `firestore.rules`，前端限制不能取代資料庫安全規則。
+
+在 Firebase 專案 quote-studio-e5764 啟用 Google 登入，新增授權網域 athcaga1225.github.io，建立正式模式 Firestore 並發布上述規則。網站登入後同步收款紀錄；未登入或連線失敗時保留本機待同步紀錄。既有本機紀錄可在清單內按「匯入原有本機紀錄」。報價草稿仍只存在目前瀏覽器。
