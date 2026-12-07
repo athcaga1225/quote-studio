@@ -65,3 +65,5 @@ details.item{padding:0;overflow:hidden}
 .doc-footer{break-inside:auto}.doc-notes{orphans:2;widows:2}
 
 .doc-notes{white-space:normal}.doc-note-line{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:auto}.doc-notes strong{break-after:avoid}
+
+.doc-footer{margin-top:5mm}.doc-footer .doc-info{padding-top:1.5mm;padding-bottom:1.5mm}.doc-notes{margin-top:8px;padding-top:6px;line-height:1.6}
