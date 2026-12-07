@@ -61,3 +61,7 @@ details.item{padding:0;overflow:hidden}
 @media print{.doc-heading h3{font-weight:700}.doc-date{font-size:12pt}.doc-date span{font-size:9pt}}
 
 .totals{width:37%}
+
+.doc-footer{break-inside:auto}.doc-notes{orphans:2;widows:2}
+
+.doc-notes{white-space:normal}.doc-note-line{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:auto}.doc-notes strong{break-after:avoid}
